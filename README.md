@@ -141,6 +141,39 @@ groß) stehen im Debug der Instanz.
 (Ein = Go, Aus = Release), *Master* (0–100 %) sowie die Status *läuft* (DPT 1.001), *Master %*
 (DPT 5.001) und *Cue-Nummer* (Integer, 0 = keiner).
 
+## Disco-/DJ-Aufbau (FACE-Standard)
+
+So bauen wir Disco- und DJ-Anlagen immer auf (Muster seit Arnolds Hof, 12/2026). Die Bau-Skripte in LightHUB
+liegen im Repo *artnet-player* unter `tools/disco-muster/`. Die Ebenen sind **getrennt wählbar und frei
+kombinierbar**, alle Effekte laufen **am Tap** (Taktgeber in LightHUB).
+
+| Ebene | In LightHUB | In Symcon |
+|---|---|---|
+| **Bewegung** | Programme (Cue-Listen) am Player der Moving Lights: Kreis, Kreis versetzt, Tilt Welle, Tilt Gegenlauf, Fächer, Acht, Statisch. Pan/Tilt relativ um das Positions-Preset „Center“, dazu **Grundfarbe Farbe 1/2 über Kreuz** | Player-Instanz (z. B. „Washer“): Programmauswahl, Ein/Aus |
+| **Farbwahl** | Player-Farbe 1 und 2 des Moving-Light-Players | Variablen *Farbe 1*, *Farbe 2* der Player-Instanz (`~HexColor`), *Farbwechsel* = Überblendzeit beim Umstellen (Disco: 0–0,5 s) |
+| **Farbe** | 4 freie Listen, Priorität *hoch*, Exklusiv-Gruppe „Farbe …“: *Farbe 1* (statisch), *Chaser* (hart je Beat), *Fade* (weich je Beat), *RGB* (Regenbogen je Takt) | je Liste eine Instanz *LightHUB Cue-Liste*, Taste = Variable *Läuft* |
+| **Helligkeit** | „Voll“ (normal) + Chaser als einzelne Listen, Priorität *hoch*, Exklusiv-Gruppe „Chaser“: Puls, Puls Lauf, Lauflicht, 2er Chaser, Gegentakt, Zufall | je Liste eine Instanz, *Läuft*; *Master* der Instanz „Voll“ = Grundhelligkeit, jeder Chaser hat seinen eigenen *Master* |
+| **Zoom** | eigene Listen, Priorität *hoch* | je Liste eine Instanz |
+| **Strobe** | Flash-Liste, Priorität *super*, nur Moving Lights, ohne Fade | Instanz, als Tipptaste: Drücken = *Läuft* Ein, Loslassen = Aus |
+| **LED-Streifen/Vorhang** | eigener Player, Programme Farbe 1 / Chaser / Fade / RGB | Player-Instanz (z. B. „Vorhang“), Programmauswahl, Farbe 1/2 |
+
+**Regeln für die Symcon-Seite**
+
+- **Jede Funktion ist eine eigene Cue-Liste** – also eine eigene Instanz und eine eigene Taste in IPSView. Nie
+  mehrere Looks als Cues in einer Liste über `LHC_GoCue` bedienen.
+- **Gegenseitig ausschließen macht LightHUB** (Exklusiv-Gruppe, ab LightHUB 2.2): *Läuft* = Ein auf „2er Chaser“
+  lässt „Puls“ sofort los. In Symcon nichts selbst abschalten; der Status der anderen Instanz folgt beim nächsten
+  Abgleich.
+- **Nochmal tippen = aus**: Taste in IPSView auf *Läuft* umschalten (Ein/Aus). Ohne gewählte Farbe zeigen die
+  Moving Lights die Grundfarbe 1/2.
+- **Cue-Listen-IDs bleiben stabil**: In LightHUB Listen nur überschreiben, nicht löschen und neu anlegen – sonst
+  zeigt die *Cue-Listen-ID* der Instanz ins Leere. Nach einem Umbau im Controller *Cue-Listen im Tool* prüfen und
+  mit dem Button die fehlenden Instanzen anlegen; verwaiste Instanzen löschen und IPSView neu verknüpfen.
+- **Tempo** kommt vom Tap in LightHUB (Dashboard „DJ“, Taste *Tap*). Der Speed-Master der Player wirkt nicht auf
+  Effekte, die am Tap hängen.
+- **IPSView-Seite DJ** (iPad quer) in dieser Reihenfolge: Bewegungsprogramme + Ein/Aus · Farbwahl Farbe 1/2 ·
+  Farbe (4 Tasten) · Chaser (Voll + 6 Tasten) · Strobe (groß, Tipptaste) · Zoom · Vorhang (Programme, Farbwahl).
+
 ## Funktionsreferenz
 
 `$id` = Instanz-ID der Player-Instanz.
